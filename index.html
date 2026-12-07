@@ -37,6 +37,11 @@ select{border-radius:6px 0 0 6px}
 .sg .mk.us{background:#1f3b36;color:#6fe0c0}
 .sg-note{padding:6px 10px;color:#8d9bbd;font-size:12px}
 #chSearch{width:150px;text-transform:uppercase;border-radius:6px 0 0 6px}
+#chFav{border-radius:0;border-left:0;width:34px;justify-content:center;padding:0;color:var(--mu)}
+#chFav.fav,#favBtn i{color:var(--am)}
+.lim-box .sg .fv-rm{float:none;background:transparent;color:var(--am);border:0;padding:4px 8px;font-size:16px;line-height:1}
+.lim-box .sg .fv-rm:hover{background:#2a3a63}
+.fv-empty{color:var(--mu);padding:10px 4px}
 .btn{height:30px;display:inline-flex;align-items:center;gap:6px;padding:0 10px;border:1px solid var(--ln);background:#0f1626;color:var(--tx);cursor:pointer;font:inherit;text-decoration:none;white-space:nowrap}
 .btn:hover{background:#1b2540}
 .grp .btn:first-child{border-radius:6px 0 0 6px}.grp .btn:last-child{border-radius:0 6px 6px 0}.grp .btn+.btn{border-left:0}
@@ -140,6 +145,12 @@ select{border-radius:6px 0 0 6px}
 .adm-box .st-on{color:#4caf50}.adm-box .st-off{color:var(--mu)}.adm-box .st-lost{color:var(--am)}
 .adm-msg{min-height:18px;margin-bottom:6px;color:var(--mu)}
 .adm-box .btn.dng{background:#7a1f2b;height:24px;font-size:12px;color:#fff}
+.adm-box .btn.sm{height:24px;font-size:12px;padding:0 8px}
+.adm-box label{flex-basis:100%;color:var(--mu);font-size:12px;margin-top:2px}
+.au-link{display:block;width:100%;margin-top:14px;background:none;border:0;color:#7fb0ff;font:inherit;font-size:13px;cursor:pointer;text-align:center}
+.au-link:hover{text-decoration:underline}
+#actBtn.alert{background:#a3202f!important;color:#fff!important;animation:actPulse 1.4s ease-in-out infinite}
+@keyframes actPulse{50%{box-shadow:0 0 0 4px #ff4d6a55}}
 .chp{position:absolute;inset:0;display:flex;flex-direction:column;background:#0b1220}
 .chpane{position:relative;flex:none;width:100%;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none}
 .chsp{flex:none;height:5px;background:#26324d;cursor:row-resize;touch-action:none;position:relative;z-index:5}
@@ -160,6 +171,7 @@ select{border-radius:6px 0 0 6px}
   <span id="chTitle">Grafik</span>
   <div class="grp">
     <input type="text" id="chSearch" placeholder="Cari saham (BBCA, AAPL)..." maxlength="16" autocomplete="off" spellcheck="false">
+    <button type="button" class="btn sq" id="chFav" title="Tambah / hapus dari favorit"><i class="bi bi-star"></i></button>
     <button type="button" class="btn sq" id="chGo" title="Tampilkan grafik"><i class="bi bi-search"></i></button>
     <div id="chSug" role="listbox"></div>
   </div>
@@ -171,6 +183,8 @@ select{border-radius:6px 0 0 6px}
   <span id="who" class="badge" style="display:none"></span>
   <button type="button" class="btn r" id="actBtn" style="display:none" title="Aktivitas tamu"><i class="bi bi-activity"></i><span class="lbl">Aktivitas</span></button>
   <button type="button" class="btn r" id="admBtn" style="display:none" title="Panel admin"><i class="bi bi-shield-lock"></i><span class="lbl">Admin</span></button>
+  <button type="button" class="btn r" id="accBtn" style="display:none" title="Akun saya (ubah username / password)"><i class="bi bi-person-gear"></i><span class="lbl">Akun</span></button>
+  <button type="button" class="btn r" id="favBtn" style="display:none" title="Daftar favorit"><i class="bi bi-star"></i></button>
   <button type="button" class="btn r" id="outBtn" style="display:none" title="Keluar"><i class="bi bi-box-arrow-right"></i><span class="lbl">Keluar</span></button>
   <button type="button" class="btn r" id="chBarToggle" title="Sembunyikan / tampilkan pilihan indikator"><i class="bi bi-sliders"></i><span class="lbl">Indikator</span><i class="bi bi-chevron-up" id="chBarIc"></i></button>
   <button type="button" class="btn r" id="srcBtn" title="Sumber data"><i class="bi bi-gear"></i><span class="lbl">Sumber data</span></button>
@@ -204,11 +218,13 @@ select{border-radius:6px 0 0 6px}
     <div class="au-logo" aria-hidden="true"><svg viewBox="0 0 512 512" width="52" height="52"><defs><linearGradient id="auG" gradientUnits="userSpaceOnUse" x1="70" y1="404" x2="412" y2="124"><stop offset="0" stop-color="#2f7bff"/><stop offset="1" stop-color="#5ec8ff"/></linearGradient><linearGradient id="auB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d2145"/><stop offset="1" stop-color="#061126"/></linearGradient></defs><rect width="512" height="512" rx="112" fill="url(#auB)"/><path d="M70 404L178 278L236 334L330 216L388 274L404 148" fill="none" stroke="url(#auG)" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/><circle cx="412" cy="124" r="38" fill="#5ec8ff"/></svg></div>
     <h1 id="auH" class="au-title">BASS <span>Chart</span></h1>
     <div class="au-rule" aria-hidden="true"></div>
-    <p class="au-sub">Masuk untuk melanjutkan</p>
+    <p class="au-sub" id="auSub">Masuk untuk melanjutkan</p>
     <form id="auForm">
       <input type="text" id="auU" inputmode="text" enterkeyhint="next" placeholder="Username" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="20" required>
       <input type="password" id="auP" enterkeyhint="go" placeholder="Password" autocomplete="current-password" maxlength="64" required>
+      <input type="password" id="auP2" enterkeyhint="go" placeholder="Ulangi password" autocomplete="new-password" maxlength="64" style="display:none">
       <button type="submit" class="au-btn" id="auGo">Masuk</button>
+      <button type="button" class="au-link" id="auMode">Belum punya akun? Daftar</button>
       <div id="auErr" role="alert"></div>
     </form>
     <details class="au-srv" id="auSrv" hidden style="display:none">
@@ -577,7 +593,7 @@ const chSym=()=>(chCur.mk==="US"?"":"IDX:")+chCur.t;
 function chUpdateHead(){
   $("chTitle").textContent=chSym();
   document.title=chSym()+" - BASS Chart";
-  $("chSearch").value=chCur.t;
+  $("chSearch").value=chCur.t;favStar();
   LS.set("bc_last",JSON.stringify({t:chCur.t,mk:chCur.mk,tf:chTf}));
 }
 /* Pasar ditentukan otomatis: 4 huruf -> coba IDX dulu lalu US; selain itu (1-3 huruf, 5 huruf, ada . atau -) -> US.
@@ -687,83 +703,227 @@ function boot(){
 }
 
 /* ===================== LOGIN, SESI & PANEL ADMIN ===================== */
-let SES=null,hbTimer=0,booted=!1;
+let SES=null,hbTimer=0,booted=!1,regMode=!1,_dev="",FAV=[];
+function devId(){
+  if(_dev)return _dev;
+  let d=LS.get("bc_dev","");
+  if(!/^[a-f0-9]{16}$/.test(d||"")){d="";try{const a=new Uint8Array(8);crypto.getRandomValues(a);a.forEach(x=>{d+=("0"+x.toString(16)).slice(-2)})}catch(e){for(let i=0;i<16;i++)d+=Math.floor(Math.random()*16).toString(16)}LS.set("bc_dev",d)}
+  return _dev=d;
+}
+function devName(){
+  const u=navigator.userAgent||"",os=/Android/i.test(u)?"Android":/iPhone|iPad|iPod/i.test(u)?"iOS":/Windows/i.test(u)?"Windows":/Mac OS X|Macintosh/i.test(u)?"Mac":/Linux/i.test(u)?"Linux":"Perangkat";
+  const br=/Edg\//.test(u)?"Edge":/OPR\/|Opera/.test(u)?"Opera":/Firefox\//.test(u)?"Firefox":/Chrome\/|CriOS/.test(u)?"Chrome":/Safari\//.test(u)?"Safari":"Browser";
+  return os+" \u00b7 "+br+((window.matchMedia&&matchMedia("(display-mode:standalone)").matches)?" (app)":"");
+}
+/* Denyut ke server: bila akun dibuka di perangkat lain, jawabannya SESSION dan perangkat ini otomatis keluar. Untuk admin juga memeriksa peringatan baru. */
+function pingNow(){
+  return authReq("ping",{token:SES&&SES.token}).then(r=>{if(r&&SES&&SES.role==="admin"&&Number(r.ev||0)>Number(LS.get("bc_evseen","0")||0))$("actBtn").classList.add("alert")}).catch(e=>{if(/SESSION/.test(e&&e.message))showAuth(sesMsg(e))});
+}
+function setMode(r){regMode=r;$("auP2").style.display=r?"":"none";$("auP2").required=r;$("auP").autocomplete=r?"new-password":"current-password";$("auGo").textContent=r?"Daftar":"Masuk";$("auMode").textContent=r?"Sudah punya akun? Masuk":"Belum punya akun? Daftar";$("auSub").textContent=r?"Buat akun baru":"Masuk untuk melanjutkan"}
 const sesMsg=e=>String(e&&e.message||e||"Gagal.").replace(/^(Error:\s*)?(SESSION:\s*)?/,"");
 function authReq(action,args){
   args=args||{};
   if(GAS)return new Promise((res,rej)=>google.script.run.withSuccessHandler(res).withFailureHandler(e=>rej(new Error(e&&e.message||String(e)))).authApi(action,args));
   if(isDemo()){/* mode demo: tanpa server, hanya akun uji demo/demo (bukan akun asli) untuk uji tampilan */
     if(action==="login")return String(args.u).trim().toLowerCase()==="demo"&&args.p==="demo"?Promise.resolve({token:"demo",u:"demo",role:"tamu"}):Promise.reject(new Error("Username atau password salah."));
+    if(action==="open")return Promise.resolve({token:args.token,u:"demo",role:"tamu"});
     if(action==="ping"||action==="logout")return Promise.resolve({ok:1});
-    return Promise.reject(new Error("Panel admin butuh server Apps Script (bukan mode demo)."));
+    if(action==="favList"||action==="favToggle"){/* mode demo: favorit disimpan di perangkat ini saja */
+      let L=[];try{L=JSON.parse(LS.get("bc_demofav","[]"))||[]}catch(e){}
+      if(action==="favToggle"){const i=L.findIndex(x=>x.t===args.t&&x.m===args.m);if(args.on&&i<0)L.push({t:args.t,m:args.m});else if(!args.on&&i>=0)L.splice(i,1);LS.set("bc_demofav",JSON.stringify(L))}
+      return Promise.resolve({list:L});
+    }
+    return Promise.reject(new Error("Fitur ini butuh server Apps Script (bukan mode demo)."));
   }
   const key=(LS.get("bc_key","")||"").trim();
   return fetch(apiUrl(),{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action,args,key}),cache:"no-store"}).then(r=>{if(!r.ok)throw new Error("HTTP "+r.status);return r.json()}).then(j=>{if(!j||j.ok===false)throw new Error(j&&j.error||"Gagal.");return j.data});
 }
 function setHdr(on){
-  $("who").style.display=on?"":"none";$("outBtn").style.display=on?"":"none";
+  $("who").style.display=on?"":"none";$("outBtn").style.display=on?"":"none";$("favBtn").style.display=on?"":"none";
   $("admBtn").style.display=$("actBtn").style.display=on&&SES&&SES.role==="admin"?"":"none";
+  $("accBtn").style.display=on&&SES&&SES.role!=="admin"?"":"none";
   if(on&&SES)$("who").textContent=SES.u+(SES.role==="admin"?" (admin)":"");
 }
-function showAuth(msg){
-  destroyArd();clearInterval(hbTimer);hbTimer=0;SES=null;LS.set("bc_ses","");
+function showAuth(msg,keep){
+  destroyArd();clearInterval(hbTimer);hbTimer=0;
+  if(!keep){let st=null;try{st=JSON.parse(LS.get("bc_ses","")||"null")}catch(e){}if(!st||!SES||!SES.token||st.token===SES.token)LS.set("bc_ses","")}
+  SES=null;FAV=[];favStar();$("actBtn").classList.remove("alert");
   Object.keys(CH_CACHE).forEach(k=>delete CH_CACHE[k]);
-  ["admOv","actOv"].forEach(id=>{const ov=$(id);if(ov)ov.remove()});if(window.__actT){clearInterval(window.__actT);window.__actT=0}
+  ["admOv","actOv","accOv","favOv"].forEach(id=>{const ov=$(id);if(ov)ov.remove()});if(window.__actT){clearInterval(window.__actT);window.__actT=0}
   $("chBox").innerHTML="";$("chSum").textContent="";setHdr(!1);
   $("auth").classList.add("show");$("auErr").textContent=msg||"";$("auP").value="";
   $("aUrl").value=apiUrl();$("aKey").value=LS.get("bc_key","");
-  $("auGo").disabled=!1;$("auGo").textContent="Masuk";
+  $("auGo").disabled=!1;setMode(!1);$("auP2").value="";
   if(!(window.matchMedia&&matchMedia("(pointer:coarse)").matches))setTimeout(()=>{try{($("auU").value?$("auP"):$("auU")).focus()}catch(e){}},30);
 }
 function enter(s){
   SES={token:s.token,u:s.u,role:s.role};LS.set("bc_ses",JSON.stringify(SES));
-  $("auth").classList.remove("show");setHdr(!0);
+  $("auth").classList.remove("show");setHdr(!0);favLoad();
   clearInterval(hbTimer);
-  hbTimer=setInterval(()=>{authReq("ping",{token:SES&&SES.token}).catch(e=>{if(/SESSION/.test(e&&e.message))showAuth(sesMsg(e))})},6e4);
+  hbTimer=setInterval(pingNow,6e4);if(s.role==="admin")pingNow();
   if(!booted){booted=!0;boot()}else renderArd();
 }
+/* Aplikasi dibuka kembali dari latar belakang (PWA tidak reload): bila tersembunyi >30 menit, catat sebagai kunjungan baru (tanpa login ulang). */
+let hidAt=0;
+document.addEventListener("visibilitychange",()=>{
+  if(document.hidden){hidAt=Date.now();return}
+  if(!SES)return;
+  if(!hidAt||Date.now()-hidAt<18e5){pingNow();return}
+  hidAt=0;
+  authReq("open",{token:SES.token}).then(r=>{SES={token:r.token,u:r.u,role:r.role};LS.set("bc_ses",JSON.stringify(SES))}).catch(e=>{if(/SESSION/.test(e&&e.message))showAuth(sesMsg(e))});
+});
 $("auForm").addEventListener("submit",e=>{
   e.preventDefault();
-  const u=$("auU").value.trim(),p=$("auP").value;
-  if(!u||!p){$("auErr").textContent="Isi username dan password.";return}
-  $("auGo").disabled=!0;$("auGo").textContent="Memeriksa...";$("auErr").textContent="";
-  authReq("login",{u,p}).then(enter).catch(err=>{$("auErr").textContent=sesMsg(err);$("auGo").disabled=!1;$("auGo").textContent="Masuk";$("auP").value="";if(!(window.matchMedia&&matchMedia("(pointer:coarse)").matches))$("auP").focus()});
+  const u=$("auU").value.trim(),p=$("auP").value,er=t=>{$("auErr").textContent=t};
+  if(!u||!p){er("Isi username dan password.");return}
+  if(regMode){
+    if(!/^[A-Za-z0-9_.\-]{2,20}$/.test(u)){er("Username 2-20 karakter: huruf, angka, titik, strip, atau garis bawah.");return}
+    if(p.length<6){er("Password minimal 6 karakter.");return}
+    if(p!==$("auP2").value){er("Konfirmasi password tidak sama.");return}
+  }
+  $("auGo").disabled=!0;$("auGo").textContent=regMode?"Mendaftar...":"Memeriksa...";er("");
+  authReq(regMode?"register":"login",{u,p,dev:devId(),dn:devName()}).then(r=>{$("auP2").value="";enter(r)}).catch(err=>{er(sesMsg(err));$("auGo").disabled=!1;$("auGo").textContent=regMode?"Daftar":"Masuk";$("auP").value="";$("auP2").value="";if(!(window.matchMedia&&matchMedia("(pointer:coarse)").matches))$("auP").focus()});
 });
+$("auMode").onclick=()=>{setMode(!regMode);$("auErr").textContent="";$("auP").value="";$("auP2").value=""};
 if(GAS)$("auSrv").style.display="none";
 $("aSave").onclick=()=>{LS.set("bc_api",$("aUrl").value.trim());LS.set("bc_key",$("aKey").value.trim());LS.set("bc_demo","0");$("srcUrl").value=apiUrl();$("srcKey").value=LS.get("bc_key","");updateDemoNote();$("auErr").textContent=apiUrl()?"Server disimpan. Silakan masuk.":"URL kosong: mode demo dipakai."};
 $("aDemo").onclick=()=>{LS.set("bc_demo","1");updateDemoNote();$("auErr").textContent="Mode demo aktif (login: ard / 123)."};
 $("outBtn").onclick=()=>{const t=SES&&SES.token;authReq("logout",{token:t}).catch(()=>{}).then(()=>showAuth("Anda sudah keluar."))};
 $("admBtn").onclick=()=>admOpen();
+$("accBtn").onclick=()=>accOpen();
 $("actBtn").onclick=()=>actOpen();
+
+/* Favorit: daftar ticker favorit per akun (admin & tamu), tersimpan di server. Bintang di kiri tombol cari = tambah/hapus ticker yang sedang tampil;
+   bintang di kiri "Keluar" = buka daftar favorit. */
+const favHas=(t,m)=>FAV.some(x=>x.t===t&&x.m===m);
+function favReq(action,args){return authReq(action,Object.assign({token:SES&&SES.token},args||{}))}
+function favStar(){
+  const b=$("chFav");if(!b)return;
+  const on=!!(chCur&&chCur.t)&&favHas(chCur.t,chCur.mk);
+  b.classList.toggle("fav",on);b.innerHTML='<i class="bi bi-star'+(on?"-fill":"")+'"></i>';
+  b.title=on?"Hapus dari favorit":"Tambah ke favorit";
+}
+function favMsg(t){const m=$("favMsg");(m||$("chSum")).textContent=t||""}
+function favFail(e){if(/SESSION/.test(e&&e.message)){showAuth(sesMsg(e));return}favMsg(sesMsg(e)||"Gagal menyimpan favorit.")}
+function favLoad(){
+  if(!SES)return Promise.resolve();
+  return favReq("favList").then(r=>{FAV=r&&r.list||[];favStar();favRender()}).catch(favFail);
+}
+function favToggle(t,m){
+  if(!SES||!t)return;
+  const had=favHas(t,m),prev=FAV.slice();
+  FAV=had?FAV.filter(x=>!(x.t===t&&x.m===m)):FAV.concat([{t,m}]);
+  favStar();favRender();
+  favReq("favToggle",{t,m,on:!had}).then(r=>{FAV=r&&r.list||FAV;favStar();favRender()}).catch(e=>{FAV=prev;favStar();favRender();favFail(e)});
+}
+function favName(x){
+  const k=x.m+":"+x.t;if(sgPool[k]&&sgPool[k].n)return sgPool[k].n;
+  const l=SG_LOCAL.find(a=>a[0]===x.t&&a[2]===x.m);return l?l[1]:"";
+}
+function favRender(){
+  const body=$("favBody");if(!body)return;
+  if(!FAV.length){body.innerHTML='<div class="fv-empty">Belum ada favorit. Buka sebuah ticker, lalu klik ikon bintang di sebelah kiri tombol cari.</div>';return}
+  body.innerHTML=FAV.map((x,i)=>'<div class="sg" data-i="'+i+'"><span class="lg" style="background:'+sgColor(x.t)+'">'+esc(x.t.slice(0,2))+'</span><span class="tx"><div class="tk">'+esc(x.t)+'</div><div class="nm">'+esc(favName(x))+'</div></span><span class="mk'+(x.m==="US"?" us":"")+'">'+(x.m==="US"?"US":"IDX")+'</span><button type="button" class="fv-rm" data-i="'+i+'" title="Hapus dari favorit"><i class="bi bi-star-fill"></i></button></div>').join("");
+  body.querySelectorAll(".sg").forEach((row,i)=>{const x=FAV[i],im=new Image();im.alt="";im.referrerPolicy="no-referrer";im.onload=()=>{const lg=row.querySelector(".lg");if(lg&&im.naturalWidth>8){lg.textContent="";lg.style.background="#fff";lg.appendChild(im)}};im.src=sgLogo({s:x.t,m:x.m})});
+}
+function favOpen(){
+  if(!SES||$("favOv"))return;
+  const ov=document.createElement("div");ov.id="favOv";ov.className="lim-ov";ov.setAttribute("role","dialog");ov.setAttribute("aria-modal","true");
+  ov.innerHTML='<div class="lim-box adm-box" style="max-width:420px"><div class="adm-top"><h3><i class="bi bi-star-fill"></i> Favorit</h3><button type="button" class="adm-x" id="favX" title="Tutup">&times;</button></div><div id="favMsg" class="adm-msg"></div><div id="favBody"></div></div>';
+  document.body.appendChild(ov);
+  const close=()=>{ov.remove();document.removeEventListener("keydown",onKey)},onKey=e=>{if(e.key==="Escape")close()};
+  $("favX").onclick=close;ov.addEventListener("click",e=>{if(e.target===ov)close()});document.addEventListener("keydown",onKey);
+  $("favBody").addEventListener("click",e=>{
+    const rm=e.target.closest(".fv-rm"),row=e.target.closest(".sg");
+    if(rm){e.stopPropagation();const x=FAV[+rm.dataset.i];if(x)favToggle(x.t,x.m);return}
+    if(row){const x=FAV[+row.dataset.i];if(!x)return;close();chSetTicker(x.t,x.m,!1);chRemember(x.t,x.m);renderArd()}
+  });
+  favRender();favLoad();
+}
+$("favBtn").onclick=favOpen;
+$("chFav").onclick=()=>{if(chCur&&chCur.t)favToggle(chCur.t,chCur.mk)};
 
 const fdt=ms=>ms?new Date(ms).toLocaleString("id-ID",{day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:!1}):"-";
 const fdur=ms=>{ms=Math.max(0,Math.round(ms/1e3));const h=Math.floor(ms/3600),m=Math.floor(ms%3600/60);return h?h+" j "+m+" m":m?m+" m":ms+" d"};
+/* Akun saya (tamu): ubah username dan/atau password sendiri. Wajib mengisi password saat ini. */
+function accOpen(){
+  if(!SES||SES.role==="admin"||$("accOv"))return;
+  const ov=document.createElement("div");ov.id="accOv";ov.className="lim-ov";
+  ov.innerHTML='<div class="lim-box adm-box" style="max-width:420px"><div class="adm-top"><h3>Akun saya</h3><button type="button" class="adm-x" id="accX" title="Tutup">&times;</button></div>'+
+    '<form class="adm-form" id="accF" autocomplete="off">'+
+    '<label>Username (2-20 karakter: huruf, angka, titik, strip, garis bawah)</label><input type="text" id="accU" maxlength="20" autocomplete="off" autocapitalize="none" spellcheck="false" style="flex-basis:100%" required>'+
+    '<label>Password baru (kosongkan bila tidak diganti, minimal 6 karakter)</label><input type="password" id="accN" maxlength="64" autocomplete="new-password" style="flex-basis:100%"><input type="password" id="accN2" maxlength="64" autocomplete="new-password" placeholder="Ulangi password baru" style="flex-basis:100%">'+
+    '<label>Password saat ini (wajib)</label><input type="password" id="accO" maxlength="64" autocomplete="current-password" style="flex-basis:100%" required>'+
+    '<button type="submit" class="btn r on" id="accGo">Simpan</button><button type="button" class="btn r" id="accC">Batal</button></form><div id="accMsg" class="adm-msg"></div></div>';
+  document.body.appendChild(ov);
+  const msg=t=>{$("accMsg").textContent=t||""};
+  const close=()=>{ov.remove();document.removeEventListener("keydown",onKey)},onKey=e=>{if(e.key==="Escape"&&!/INPUT/.test((e.target||{}).tagName||""))close()};
+  $("accU").value=SES.u;
+  $("accX").onclick=$("accC").onclick=close;ov.addEventListener("click",e=>{if(e.target===ov)close()});document.addEventListener("keydown",onKey);
+  $("accF").onsubmit=e=>{
+    e.preventDefault();
+    const nu=$("accU").value.trim().toLowerCase(),np=$("accN").value;
+    if(!/^[a-z0-9_.\-]{2,20}$/.test(nu)){msg("Username 2-20 karakter: huruf, angka, titik, strip, atau garis bawah.");return}
+    if(np&&np.length<6){msg("Password baru minimal 6 karakter.");return}
+    if(np!==$("accN2").value){msg("Konfirmasi password baru tidak sama.");return}
+    if(nu===SES.u&&!np){msg("Tidak ada yang diubah.");return}
+    msg("Menyimpan...");$("accGo").disabled=!0;
+    authReq("changeProfile",{token:SES.token,nu,np,p0:$("accO").value}).then(r=>{
+      SES={token:r.token,u:r.u,role:r.role};LS.set("bc_ses",JSON.stringify(SES));setHdr(!0);
+      msg("Tersimpan"+(r.renamed||r.pw?". Perangkat lain perlu login ulang.":"."));setTimeout(close,1200);
+    }).catch(err=>{$("accGo").disabled=!1;$("accO").value="";if(/SESSION/.test(err&&err.message)){showAuth(sesMsg(err));return}msg(sesMsg(err))});
+  };
+}
+
 function admOpen(){
   if(!SES||SES.role!=="admin"||$("admOv"))return;
   const ov=document.createElement("div");ov.id="admOv";ov.className="lim-ov";
   ov.innerHTML='<div class="lim-box adm-box"><div class="adm-top"><h3>Panel Admin</h3><button type="button" class="adm-x" id="admX" title="Tutup">&times;</button></div>'+
-    '<div class="adm-tabs"><button type="button" class="btn on" data-tab="u">Pengguna</button><button type="button" class="btn" data-tab="l">Riwayat login</button></div>'+
+    '<div class="adm-tabs"><button type="button" class="btn on" data-tab="u">Pengguna</button><button type="button" class="btn" data-tab="l">Riwayat buka aplikasi</button></div>'+
     '<div id="admMsg" class="adm-msg"></div><div id="admBody"></div></div>';
   document.body.appendChild(ov);
   const body=$("admBody"),msg=t=>{$("admMsg").textContent=t||""};let tab="u";
   const tk=()=>({token:SES&&SES.token});
   const fail=e=>{if(/SESSION/.test(e&&e.message))showAuth(sesMsg(e));else msg(sesMsg(e))};
+  let editU="";
   function users(){
-    body.innerHTML='<form class="adm-form" id="admF"><input type="text" id="admU" placeholder="ID tamu" maxlength="20" autocomplete="off" spellcheck="false" required><input type="text" id="admP" placeholder="Password tamu" maxlength="64" autocomplete="off" spellcheck="false" required><button type="submit" class="btn r on">Simpan tamu</button></form><div class="adm-wrap"><table><thead><tr><th>ID</th><th>Peran</th><th>Dibuat</th><th></th></tr></thead><tbody id="admT"><tr><td colspan="4">Memuat...</td></tr></tbody></table></div>';
-    $("admF").onsubmit=e=>{e.preventDefault();msg("Menyimpan...");authReq("addUser",Object.assign(tk(),{u:$("admU").value,p:$("admP").value})).then(r=>{msg("Tamu "+r.u+(r.updated?" diperbarui (password diganti).":" ditambahkan."));$("admU").value="";$("admP").value="";load()}).catch(fail)};
-    load();
+    body.innerHTML='<div id="admSet" style="margin-bottom:10px;color:var(--mu)">Memuat pengaturan...</div>'+
+      '<form class="adm-form" id="admF"><input type="text" id="admU" placeholder="ID tamu" maxlength="20" autocomplete="off" spellcheck="false" required><input type="text" id="admP" placeholder="Password tamu" maxlength="64" autocomplete="off" spellcheck="false" required><button type="submit" class="btn r on">Simpan tamu</button></form>'+
+      '<form class="adm-form" id="admE" style="display:none;padding:8px;border:1px solid var(--ln);border-radius:8px"><b id="admEt" style="flex-basis:100%"></b><input type="text" id="admEn" placeholder="ID baru" maxlength="20" autocomplete="off" spellcheck="false" required><input type="text" id="admEp" placeholder="Password baru (kosong = tidak diganti)" maxlength="64" autocomplete="off" spellcheck="false"><button type="submit" class="btn r on">Simpan perubahan</button><button type="button" class="btn r" id="admEc">Batal</button></form>'+
+      '<div class="adm-wrap"><table><thead><tr><th>ID</th><th>Peran</th><th>Status</th><th>Dibuat</th><th>Terakhir dibuka</th><th></th></tr></thead><tbody id="admT"><tr><td colspan="6">Memuat...</td></tr></tbody></table></div>';
+    const setLoad=()=>authReq("getSettings",tk()).then(r=>{
+      const tg=(lbl,on,id,t1,t0)=>lbl+': <b class="'+(on?"st-on":"st-lost")+'">'+(on?t1[0]:t0[0])+'</b> <button type="button" class="btn r sm" id="'+id+'">'+(on?t1[1]:t0[1])+"</button>";
+      $("admSet").innerHTML=tg("Pendaftaran akun dari halaman login",r.regOpen,"admReg",["Terbuka","Tutup pendaftaran"],["Ditutup","Buka pendaftaran"])+"<br>"+tg("Batas 1 perangkat per akun",r.singleDev,"admSingle",["Aktif","Matikan"],["Mati","Aktifkan"])+"<br>"+r.users+" / "+r.max+" akun";
+      $("admReg").onclick=()=>authReq("setSettings",Object.assign(tk(),{regOpen:!r.regOpen})).then(x=>{msg("Pendaftaran "+(x.regOpen?"dibuka.":"ditutup."));setLoad()}).catch(fail);
+      $("admSingle").onclick=()=>authReq("setSettings",Object.assign(tk(),{singleDev:!r.singleDev})).then(x=>{msg("Batas 1 perangkat "+(x.singleDev?"diaktifkan.":"dimatikan."));setLoad()}).catch(fail);
+    }).catch(fail);
+    $("admF").onsubmit=e=>{e.preventDefault();msg("Menyimpan...");authReq("addUser",Object.assign(tk(),{u:$("admU").value,p:$("admP").value})).then(r=>{msg("Tamu "+r.u+(r.updated?" diperbarui (password diganti).":" ditambahkan."));$("admU").value="";$("admP").value="";load();setLoad()}).catch(fail)};
+    $("admEc").onclick=()=>{editU="";$("admE").style.display="none"};
+    $("admE").onsubmit=e=>{e.preventDefault();msg("Menyimpan...");const old=editU;authReq("editUser",Object.assign(tk(),{u:old,nu:$("admEn").value,p:$("admEp").value})).then(r=>{msg("Tamu "+old+" diperbarui"+(r.renamed?" (ID baru: "+r.u+")":"")+(r.renamed||r.pw?". Tamu perlu login ulang.":"."));editU="";$("admE").style.display="none";load()}).catch(fail)};
+    load();setLoad();
     function load(){authReq("listUsers",tk()).then(rows=>{
-      $("admT").innerHTML=rows.map(r=>"<tr><td>"+esc(r.u)+"</td><td>"+(r.r==="admin"?"Admin":"Tamu")+"</td><td>"+esc(fdt(r.c))+"</td><td>"+(r.r==="admin"?"":'<button type="button" class="btn dng" data-del="'+esc(r.u)+'">Hapus</button>')+"</td></tr>").join("")||'<tr><td colspan="4">Belum ada pengguna.</td></tr>';
+      $("admT").innerHTML=rows.map(r=>{
+        const g=r.r!=="admin",st=r.d?'<span class="st-lost">Nonaktif</span>':r.live?'<span class="st-on">Sedang aktif</span>':'<span class="st-off">Offline</span>',u=esc(r.u);
+        const act=g?'<button type="button" class="btn r sm" data-a="edit" data-u="'+u+'">Edit</button> <button type="button" class="btn r sm" data-a="tog" data-off="'+(r.d?0:1)+'" data-u="'+u+'">'+(r.d?"Aktifkan":"Nonaktifkan")+'</button> <button type="button" class="btn r sm" data-a="kick" data-u="'+u+'">Keluarkan</button> <button type="button" class="btn dng" data-a="del" data-u="'+u+'">Hapus</button>':"";
+        return"<tr><td>"+u+"</td><td>"+(g?"Tamu":"Admin")+"</td><td>"+st+"</td><td>"+esc(fdt(r.c))+"</td><td>"+(r.last?esc(fdt(r.last)):"-")+"</td><td>"+act+"</td></tr>"}).join("")||'<tr><td colspan="6">Belum ada pengguna.</td></tr>';
     }).catch(fail)}
-    $("admT").onclick=e=>{const b=e.target.closest("[data-del]");if(!b)return;const u=b.dataset.del;if(!confirm("Hapus tamu "+u+"?"))return;authReq("delUser",Object.assign(tk(),{u})).then(()=>{msg("Tamu "+u+" dihapus.");load()}).catch(fail)};
+    $("admT").onclick=e=>{
+      const b=e.target.closest("button[data-a]");if(!b)return;const u=b.dataset.u,k=b.dataset.a;
+      if(k==="edit"){editU=u;$("admEt").textContent="Edit tamu: "+u;$("admEn").value=u;$("admEp").value="";$("admE").style.display="";$("admEn").focus();return}
+      if(k==="del"){if(!confirm("Hapus tamu "+u+"? Akun tidak bisa dipakai lagi."))return;authReq("delUser",Object.assign(tk(),{u})).then(()=>{msg("Tamu "+u+" dihapus.");load();setLoad()}).catch(fail);return}
+      if(k==="tog"){const off=b.dataset.off==="1";authReq("setUserState",Object.assign(tk(),{u,off})).then(()=>{msg("Tamu "+u+(off?" dinonaktifkan.":" diaktifkan kembali."));load()}).catch(fail);return}
+      if(k==="kick"){if(!confirm("Keluarkan "+u+" dari semua perangkat? Tamu harus login ulang."))return;authReq("kickUser",Object.assign(tk(),{u})).then(()=>{msg("Tamu "+u+" dikeluarkan dari semua perangkat.");load()}).catch(fail)}
+    };
   }
   function logs(){
-    body.innerHTML='<div style="margin-bottom:8px"><button type="button" class="btn r" id="admR"><i class="bi bi-arrow-clockwise"></i> Segarkan</button> <span style="color:var(--mu)">Maks. 200 catatan terbaru. Status &ldquo;aktif&rdquo; = ada denyut dalam 6 menit terakhir.</span></div><div class="adm-wrap"><table><thead><tr><th>Pengguna</th><th>Masuk</th><th>Keluar / status</th><th>Durasi</th></tr></thead><tbody id="admL"><tr><td colspan="4">Memuat...</td></tr></tbody></table></div>';
+    body.innerHTML='<div style="margin-bottom:8px"><button type="button" class="btn r" id="admR"><i class="bi bi-arrow-clockwise"></i> Segarkan</button> <span style="color:var(--mu)">Maks. 500 catatan terbaru. Setiap aplikasi dibuka = 1 catatan. Status &ldquo;aktif&rdquo; = ada denyut dalam 6 menit terakhir.</span></div><h4 style="margin:6px 0;font-size:14px">Ringkasan per pengguna</h4><div class="adm-wrap"><table><thead><tr><th>Pengguna</th><th>Terakhir dibuka</th><th>Jumlah dibuka</th></tr></thead><tbody id="admS"><tr><td colspan="3">Memuat...</td></tr></tbody></table></div><h4 style="margin:14px 0 6px;font-size:14px">Semua catatan</h4><div class="adm-wrap"><table><thead><tr><th>Pengguna</th><th>Dibuka</th><th>Selesai / status</th><th>Durasi</th></tr></thead><tbody id="admL"><tr><td colspan="4">Memuat...</td></tr></tbody></table></div>';
     const go=()=>authReq("logs",tk()).then(r=>{
+      const sm={};r.rows.forEach(x=>{const o=sm[x.u]||(sm[x.u]={n:0,last:0});o.n++;if(x.i>o.last)o.last=x.i});
+      $("admS").innerHTML=Object.keys(sm).sort((a,b)=>sm[b].last-sm[a].last).map(u=>"<tr><td>"+esc(u)+"</td><td>"+esc(fdt(sm[u].last))+"</td><td>"+sm[u].n+"x</td></tr>").join("")||'<tr><td colspan="3">Belum ada riwayat.</td></tr>';
       $("admL").innerHTML=r.rows.map(x=>{
         const live=!x.o&&r.now-x.a<=36e4,end=x.o||x.a;
-        const st=x.o?'<span class="st-off">'+esc(fdt(x.o))+"</span>":live?'<span class="st-on">Sedang aktif</span>':'<span class="st-lost">Tidak tercatat (terakhir aktif '+esc(fdt(x.a))+")</span>";
-        return"<tr><td>"+esc(x.u)+"</td><td>"+esc(fdt(x.i))+"</td><td>"+st+"</td><td>"+esc(fdur((live?r.now:end)-x.i))+"</td></tr>"}).join("")||'<tr><td colspan="4">Belum ada riwayat login.</td></tr>';
+        const st=x.o?'<span class="'+(x.k?"st-lost":"st-off")+'">'+(x.k?"Dikeluarkan ":"Keluar ")+esc(fdt(x.o))+"</span>":live?'<span class="st-on">Sedang aktif</span>':'<span class="st-lost">Ditutup (terakhir aktif '+esc(fdt(x.a))+")</span>";
+        return"<tr><td>"+esc(x.u)+"</td><td>"+esc(fdt(x.i))+"</td><td>"+st+"</td><td>"+esc(fdur((live?r.now:end)-x.i))+"</td></tr>"}).join("")||'<tr><td colspan="4">Belum ada riwayat.</td></tr>';
     }).catch(fail);
     $("admR").onclick=()=>{msg("");go()};go();
   }
@@ -788,6 +948,7 @@ function actOpen(){
   let tab="",lastR=null;
   const mut=t=>'<span style="color:var(--mu)">'+t+"</span>";
   const liveTbl=(r,list,showU)=>list.length?'<div class="adm-wrap"><table><thead><tr>'+(showU?"<th>Pengguna</th>":"")+"<th>Sedang membuka</th><th>Sejak</th><th>Login</th></tr></thead><tbody>"+list.map(x=>"<tr>"+(showU?"<td><b>"+esc(x.u)+"</b></td>":"")+"<td>"+(x.t?chip(x):mut("belum membuka ticker"))+"</td><td>"+(x.at?esc(ago(r.now,x.at)):"-")+"</td><td>"+esc(fdt(x.i))+"</td></tr>").join("")+"</tbody></table></div>":"";
+  const evTbl=(r,list,showU)=>list.length?'<h4 style="margin:16px 0 6px;font-size:14px;color:#ff8a98">Peringatan login di perangkat lain ('+list.length+')</h4><div class="adm-wrap" style="max-height:30vh;overflow-y:auto"><table><thead><tr><th>Waktu</th>'+(showU?"<th>Akun</th>":"")+"<th>Perangkat baru</th><th>Perangkat lama</th><th>Keterangan</th></tr></thead><tbody>"+list.map(x=>"<tr><td>"+esc(fdt(x.at))+" "+mut("("+esc(ago(r.now,x.at))+")")+"</td>"+(showU?"<td><b>"+esc(x.u)+"</b></td>":"")+"<td>"+esc(x.nd||"-")+"</td><td>"+esc(x.od||"-")+"</td><td>"+(x.lv?'<span class="st-lost">Perangkat lama sedang aktif, otomatis dikeluarkan</span>':'<span class="st-off">Sesi lama dicabut</span>')+"</td></tr>").join("")+"</tbody></table></div>":"";
   const popular=rows=>{
     const cnt={};rows.forEach(x=>{const k=x.t+" · "+x.m;cnt[k]=(cnt[k]||0)+1});
     const top=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]).slice(0,10);
@@ -806,10 +967,10 @@ function actOpen(){
     const hs=$("actHist"),sc=hs?hs.scrollTop:0;
     let h;
     if(!tab){
-      h='<h4 style="margin:4px 0 6px;font-size:14px">Sedang aktif sekarang ('+live.length+")</h4>"+(liveTbl(r,live,!0)||mut("Tidak ada pengguna aktif."))+popular(r.rows)+hist(r,r.rows,!0);
+      h='<h4 style="margin:4px 0 6px;font-size:14px">Sedang aktif sekarang ('+live.length+")</h4>"+(liveTbl(r,live,!0)||mut("Tidak ada pengguna aktif."))+evTbl(r,r.ev||[],!0)+popular(r.rows)+hist(r,r.rows,!0);
     }else{
       const mine=live.filter(x=>x.u===tab),rows=r.rows.filter(x=>x.u===tab);
-      h='<h4 style="margin:4px 0 6px;font-size:14px">Status '+esc(tab)+"</h4>"+(liveTbl(r,mine,!1)||mut("Tidak sedang aktif."+(lastAt[tab]?" Terakhir membuka ticker "+esc(ago(r.now,lastAt[tab]))+".":"")))+popular(rows)+hist(r,rows,!1);
+      h='<h4 style="margin:4px 0 6px;font-size:14px">Status '+esc(tab)+"</h4>"+(liveTbl(r,mine,!1)||mut("Tidak sedang aktif."+(lastAt[tab]?" Terakhir membuka ticker "+esc(ago(r.now,lastAt[tab]))+".":"")))+evTbl(r,(r.ev||[]).filter(x=>x.u===tab),!1)+popular(rows)+hist(r,rows,!1);
     }
     $("actBody").innerHTML=h;
     const h2=$("actHist");if(h2)h2.scrollTop=sc;
@@ -817,6 +978,7 @@ function actOpen(){
   const load=()=>authReq("activity",{token:SES&&SES.token}).then(r=>{
     $("actMsg").textContent="";$("actUp").textContent="diperbarui "+new Date(r.now).toLocaleTimeString("id-ID",{hour12:!1});
     lastR=r;render();
+    const mx=(r.ev||[]).reduce((m,x)=>Math.max(m,x.at),0);if(mx)LS.set("bc_evseen",String(mx));$("actBtn").classList.remove("alert");
   }).catch(e=>{if(/SESSION/.test(e&&e.message))showAuth(sesMsg(e));else $("actMsg").textContent=sesMsg(e)});
   $("actTabs").onclick=e=>{const b=e.target.closest("button[data-u]");if(!b)return;tab=b.dataset.u;render()};
   $("actX").onclick=close;$("actR").onclick=load;ov.addEventListener("click",e=>{if(e.target===ov)close()});document.addEventListener("keydown",onKey);
@@ -825,9 +987,13 @@ function actOpen(){
 
 /* Mulai: sesi tersimpan dicek ke server dulu; bila tidak sah, tampilkan layar login. */
 (function start(){
+  if(SES)return;
   let s=null;try{s=JSON.parse(LS.get("bc_ses","")||"null")}catch(e){}
   if(!s||!s.token){showAuth();return}
-  authReq("ping",{token:s.token}).then(r=>enter({token:s.token,u:r.u||s.u,role:r.role||s.role})).catch(e=>showAuth(/SESSION/.test(e&&e.message)?"":"Server tidak terjangkau: "+sesMsg(e)));
+  authReq("open",{token:s.token}).then(r=>{if(!SES)enter({token:r.token,u:r.u||s.u,role:r.role||s.role})}).catch(e=>{
+    if(/SESSION/.test(e&&e.message)){showAuth(sesMsg(e));return}
+    showAuth("Server tidak terjangkau, mencoba lagi... ("+sesMsg(e)+")",!0);setTimeout(start,5000);   // sesi tersimpan TIDAK dihapus
+  });
 })();
 
 })();
