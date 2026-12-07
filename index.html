@@ -658,7 +658,7 @@ const TF_DEFS=[["Minutes",[["1","1 minute"],["2","2 minutes"],["3","3 minutes"],
   document.addEventListener("click",e=>{if(!$("chTf").contains(e.target))m.hidden=true});
   document.addEventListener("keydown",e=>{if(e.key==="Escape")m.hidden=true});
 })();
-$("chBarToggle").onclick=()=>{const bar=$("chBar"),hid=bar.style.display==="none";bar.style.display=hid?"":"none";$("chBarIc").className="bi "+(hid?"bi-chevron-up":"bi-chevron-down");LS.set("bc_bar2",hid?"1":"0")};
+$("chBarToggle").onclick=()=>{const bar=$("chBar"),hid=bar.style.display==="none";bar.style.display=hid?"":"none";$("chBarIc").className="bi "+(hid?"bi-chevron-up":"bi-chevron-down");LS.set("bc_bar3",hid?"1":"0")};
 $("chBar").addEventListener("change",e=>{if(e.target&&e.target.dataset&&e.target.dataset.o)LS.set("bc_opts",JSON.stringify(IC.opts))});
 $("srcBtn").onclick=()=>$("src").classList.toggle("show");
 $("srcSave").onclick=()=>{LS.set("bc_api",$("srcUrl").value.trim());LS.set("bc_key",$("srcKey").value.trim());LS.set("bc_demo","0");Object.keys(CH_CACHE).forEach(k=>delete CH_CACHE[k]);updateDemoNote();$("src").classList.remove("show");renderArd()};
@@ -666,7 +666,7 @@ $("srcDemo").onclick=()=>{LS.set("bc_demo","1");Object.keys(CH_CACHE).forEach(k=
 if(GAS)$("srcBtn").style.display="none";
 $("srcUrl").value=apiUrl();$("srcKey").value=LS.get("bc_key","");
 try{Object.assign(IC.opts,JSON.parse(LS.get("bc_opts","{}"))||{})}catch(e){}
-{const bp=LS.get("bc_bar2",""),mob=window.matchMedia&&window.matchMedia("(max-width:700px),(pointer:coarse) and (max-width:1024px)").matches;if(bp==="0"||bp===""&&mob){$("chBar").style.display="none";$("chBarIc").className="bi bi-chevron-down"}}
+{if(LS.get("bc_bar3","0")!=="1"){$("chBar").style.display="none";$("chBarIc").className="bi bi-chevron-down"}}
 updateDemoNote();
 
 /* Auto refresh dihapus. CH_SIG/CH_N/arLast tetap dipakai renderArd. */
