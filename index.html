@@ -221,10 +221,13 @@ select{border-radius:6px 0 0 6px}
     <p class="au-sub" id="auSub">Masuk untuk melanjutkan</p>
     <form id="auForm">
       <input type="text" id="auU" inputmode="text" enterkeyhint="next" placeholder="Username" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="20" required>
+      <input type="email" id="auE" inputmode="email" enterkeyhint="next" placeholder="Email" autocomplete="email" autocapitalize="none" spellcheck="false" maxlength="100" style="display:none">
+      <input type="text" id="auC" inputmode="numeric" enterkeyhint="next" placeholder="Kode 6 digit dari email" autocomplete="one-time-code" maxlength="6" style="display:none">
       <input type="password" id="auP" enterkeyhint="go" placeholder="Password" autocomplete="current-password" maxlength="64" required>
       <input type="password" id="auP2" enterkeyhint="go" placeholder="Ulangi password" autocomplete="new-password" maxlength="64" style="display:none">
       <button type="submit" class="au-btn" id="auGo">Masuk</button>
-      <button type="button" class="au-link" id="auMode">Belum punya akun? Daftar</button>
+      <button type="button" class="au-link" id="auFg" style="margin-top:12px">Lupa password?</button>
+      <button type="button" class="au-link" id="auMode" style="margin-top:8px">Belum punya akun? Daftar</button>
       <div id="auErr" role="alert"></div>
     </form>
     <details class="au-srv" id="auSrv" hidden style="display:none">
@@ -703,7 +706,7 @@ function boot(){
 }
 
 /* ===================== LOGIN, SESI & PANEL ADMIN ===================== */
-let SES=null,hbTimer=0,booted=!1,regMode=!1,_dev="",FAV=[];
+let SES=null,hbTimer=0,booted=!1,regMode=!1,view="login",_dev="",FAV=[];
 function devId(){
   if(_dev)return _dev;
   let d=LS.get("bc_dev","");
@@ -719,7 +722,22 @@ function devName(){
 function pingNow(){
   return authReq("ping",{token:SES&&SES.token}).then(r=>{if(r&&SES&&SES.role==="admin"&&Number(r.ev||0)>Number(LS.get("bc_evseen","0")||0))$("actBtn").classList.add("alert")}).catch(e=>{if(/SESSION/.test(e&&e.message))showAuth(sesMsg(e))});
 }
-function setMode(r){regMode=r;$("auP2").style.display=r?"":"none";$("auP2").required=r;$("auP").autocomplete=r?"new-password":"current-password";$("auGo").textContent=r?"Daftar":"Masuk";$("auMode").textContent=r?"Sudah punya akun? Masuk":"Belum punya akun? Daftar";$("auSub").textContent=r?"Buat akun baru":"Masuk untuk melanjutkan"}
+/* Tampilan layar masuk: login | reg (daftar + email) | fg1 (lupa password: isi email) | fg2 (isi kode dari email + password baru) */
+function setView(v){
+  view=v;regMode=v==="reg";
+  const fg=v==="fg1"||v==="fg2",show=(id,on)=>{$(id).style.display=on?"":"none"};
+  show("auU",!fg);$("auU").required=!fg;
+  show("auE",v==="reg"||fg);$("auE").required=v==="reg"||fg;$("auE").readOnly=v==="fg2";
+  show("auC",v==="fg2");$("auC").required=v==="fg2";
+  show("auP",v!=="fg1");$("auP").required=v!=="fg1";$("auP").placeholder=fg?"Password baru":"Password";$("auP").autocomplete=v==="login"?"current-password":"new-password";
+  show("auP2",v==="reg"||v==="fg2");$("auP2").required=v==="fg2";$("auP2").placeholder=fg?"Ulangi password baru":"Ulangi password";
+  show("auFg",v==="login");
+  $("auGo").textContent={login:"Masuk",reg:"Daftar",fg1:"Kirim kode",fg2:"Ganti password"}[v];
+  $("auMode").textContent=v==="login"?"Belum punya akun? Daftar":v==="reg"?"Sudah punya akun? Masuk":"Kembali ke halaman masuk";
+  $("auSub").textContent={login:"Masuk untuk melanjutkan",reg:"Buat akun baru",fg1:"Reset password",fg2:"Masukkan kode dari email"}[v];
+  $("auErr").style.color="";
+}
+const setMode=r=>setView(r?"reg":"login");
 const sesMsg=e=>String(e&&e.message||e||"Gagal.").replace(/^(Error:\s*)?(SESSION:\s*)?/,"");
 function authReq(action,args){
   args=args||{};
@@ -774,17 +792,36 @@ document.addEventListener("visibilitychange",()=>{
 });
 $("auForm").addEventListener("submit",e=>{
   e.preventDefault();
+  $("auErr").style.color="";
+  if(view==="fg1"||view==="fg2"){
+    const er=(t,ok)=>{$("auErr").textContent=t;$("auErr").style.color=ok?"#6fe0a0":""},em=$("auE").value.trim().toLowerCase();
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em)){er("Isi email yang valid.");return}
+    if(view==="fg1"){
+      $("auGo").disabled=!0;$("auGo").textContent="Mengirim...";er("");
+      authReq("forgotStart",{e:em}).then(()=>{setView("fg2");$("auGo").disabled=!1;er("Jika email terdaftar, kode 6 digit sudah dikirim (cek juga folder spam). Berlaku 15 menit.",!0);$("auC").value="";$("auP").value="";$("auP2").value="";try{$("auC").focus()}catch(e){}}).catch(err=>{$("auGo").disabled=!1;$("auGo").textContent="Kirim kode";er(sesMsg(err))});
+      return;
+    }
+    const code=$("auC").value.trim(),np=$("auP").value;
+    if(!/^\d{6}$/.test(code)){er("Kode terdiri dari 6 angka.");return}
+    if(np.length<6){er("Password baru minimal 6 karakter.");return}
+    if(np!==$("auP2").value){er("Konfirmasi password tidak sama.");return}
+    $("auGo").disabled=!0;$("auGo").textContent="Memproses...";er("");
+    authReq("forgotReset",{e:em,code,p:np}).then(r=>{setView("login");$("auGo").disabled=!1;$("auU").value=r&&r.u||"";$("auP").value="";$("auP2").value="";$("auC").value="";er("Password berhasil diganti. Silakan masuk"+(r&&r.u?" dengan username "+r.u:"")+".",!0)}).catch(err=>{$("auGo").disabled=!1;$("auGo").textContent="Ganti password";er(sesMsg(err))});
+    return;
+  }
   const u=$("auU").value.trim(),p=$("auP").value,er=t=>{$("auErr").textContent=t};
   if(!u||!p){er("Isi username dan password.");return}
   if(regMode){
     if(!/^[A-Za-z0-9_.\-]{2,20}$/.test(u)){er("Username 2-20 karakter: huruf, angka, titik, strip, atau garis bawah.");return}
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test($("auE").value.trim())){er("Isi email yang valid (untuk reset password bila lupa).");return}
     if(p.length<6){er("Password minimal 6 karakter.");return}
     if(p!==$("auP2").value){er("Konfirmasi password tidak sama.");return}
   }
   $("auGo").disabled=!0;$("auGo").textContent=regMode?"Mendaftar...":"Memeriksa...";er("");
-  authReq(regMode?"register":"login",{u,p,dev:devId(),dn:devName()}).then(r=>{$("auP2").value="";enter(r)}).catch(err=>{er(sesMsg(err));$("auGo").disabled=!1;$("auGo").textContent=regMode?"Daftar":"Masuk";$("auP").value="";$("auP2").value="";if(!(window.matchMedia&&matchMedia("(pointer:coarse)").matches))$("auP").focus()});
+  authReq(regMode?"register":"login",{u,p,e:$("auE").value.trim().toLowerCase(),dev:devId(),dn:devName()}).then(r=>{$("auP2").value="";enter(r)}).catch(err=>{er(sesMsg(err));$("auGo").disabled=!1;$("auGo").textContent=regMode?"Daftar":"Masuk";$("auP").value="";$("auP2").value="";if(!(window.matchMedia&&matchMedia("(pointer:coarse)").matches))$("auP").focus()});
 });
-$("auMode").onclick=()=>{setMode(!regMode);$("auErr").textContent="";$("auP").value="";$("auP2").value=""};
+$("auMode").onclick=()=>{setView(view==="login"?"reg":"login");$("auErr").textContent="";$("auP").value="";$("auP2").value="";$("auC").value=""};
+$("auFg").onclick=()=>{setView("fg1");$("auErr").textContent="";$("auP").value="";$("auP2").value=""};
 if(GAS)$("auSrv").style.display="none";
 $("aSave").onclick=()=>{LS.set("bc_api",$("aUrl").value.trim());LS.set("bc_key",$("aKey").value.trim());LS.set("bc_demo","0");$("srcUrl").value=apiUrl();$("srcKey").value=LS.get("bc_key","");updateDemoNote();$("auErr").textContent=apiUrl()?"Server disimpan. Silakan masuk.":"URL kosong: mode demo dipakai."};
 $("aDemo").onclick=()=>{LS.set("bc_demo","1");updateDemoNote();$("auErr").textContent="Mode demo aktif (login: ard / 123)."};
@@ -852,6 +889,7 @@ function accOpen(){
   ov.innerHTML='<div class="lim-box adm-box" style="max-width:420px"><div class="adm-top"><h3>Akun saya</h3><button type="button" class="adm-x" id="accX" title="Tutup">&times;</button></div>'+
     '<form class="adm-form" id="accF" autocomplete="off">'+
     '<label>Username (2-20 karakter: huruf, angka, titik, strip, garis bawah)</label><input type="text" id="accU" maxlength="20" autocomplete="off" autocapitalize="none" spellcheck="false" style="flex-basis:100%" required>'+
+    '<label>Email (untuk reset password bila lupa)</label><input type="email" id="accE" maxlength="100" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="nama@email.com" style="flex-basis:100%">'+
     '<label>Password baru (kosongkan bila tidak diganti, minimal 6 karakter)</label><input type="password" id="accN" maxlength="64" autocomplete="new-password" style="flex-basis:100%"><input type="password" id="accN2" maxlength="64" autocomplete="new-password" placeholder="Ulangi password baru" style="flex-basis:100%">'+
     '<label>Password saat ini (wajib)</label><input type="password" id="accO" maxlength="64" autocomplete="current-password" style="flex-basis:100%" required>'+
     '<button type="submit" class="btn r on" id="accGo">Simpan</button><button type="button" class="btn r" id="accC">Batal</button></form><div id="accMsg" class="adm-msg"></div></div>';
@@ -859,16 +897,19 @@ function accOpen(){
   const msg=t=>{$("accMsg").textContent=t||""};
   const close=()=>{ov.remove();document.removeEventListener("keydown",onKey)},onKey=e=>{if(e.key==="Escape"&&!/INPUT/.test((e.target||{}).tagName||""))close()};
   $("accU").value=SES.u;
+  let em0="";authReq("myProfile",{token:SES.token}).then(r=>{em0=(r&&r.e)||"";if(!$("accE").value)$("accE").value=em0}).catch(()=>{});
   $("accX").onclick=$("accC").onclick=close;ov.addEventListener("click",e=>{if(e.target===ov)close()});document.addEventListener("keydown",onKey);
   $("accF").onsubmit=e=>{
     e.preventDefault();
-    const nu=$("accU").value.trim().toLowerCase(),np=$("accN").value;
+    const nu=$("accU").value.trim().toLowerCase(),np=$("accN").value,em=$("accE").value.trim().toLowerCase();
     if(!/^[a-z0-9_.\-]{2,20}$/.test(nu)){msg("Username 2-20 karakter: huruf, angka, titik, strip, atau garis bawah.");return}
     if(np&&np.length<6){msg("Password baru minimal 6 karakter.");return}
     if(np!==$("accN2").value){msg("Konfirmasi password baru tidak sama.");return}
-    if(nu===SES.u&&!np){msg("Tidak ada yang diubah.");return}
+    if(em!==em0&&!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em)){msg("Isi email yang valid.");return}
+    if(nu===SES.u&&!np&&em===em0){msg("Tidak ada yang diubah.");return}
+    const args={token:SES.token,nu,np,p0:$("accO").value};if(em!==em0)args.em=em;
     msg("Menyimpan...");$("accGo").disabled=!0;
-    authReq("changeProfile",{token:SES.token,nu,np,p0:$("accO").value}).then(r=>{
+    authReq("changeProfile",args).then(r=>{
       SES={token:r.token,u:r.u,role:r.role};LS.set("bc_ses",JSON.stringify(SES));setHdr(!0);
       msg("Tersimpan"+(r.renamed||r.pw?". Perangkat lain perlu login ulang.":"."));setTimeout(close,1200);
     }).catch(err=>{$("accGo").disabled=!1;$("accO").value="";if(/SESSION/.test(err&&err.message)){showAuth(sesMsg(err));return}msg(sesMsg(err))});
