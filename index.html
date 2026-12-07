@@ -688,8 +688,8 @@ const sesMsg=e=>String(e&&e.message||e||"Gagal.").replace(/^(Error:\s*)?(SESSION
 function authReq(action,args){
   args=args||{};
   if(GAS)return new Promise((res,rej)=>google.script.run.withSuccessHandler(res).withFailureHandler(e=>rej(new Error(e&&e.message||String(e)))).authApi(action,args));
-  if(isDemo()){/* mode demo: tanpa server, hanya admin ard/123 untuk uji tampilan */
-    if(action==="login")return String(args.u).trim().toLowerCase()==="ard"&&args.p==="123"?Promise.resolve({token:"demo",u:"ard",role:"admin"}):Promise.reject(new Error("Username atau password salah."));
+  if(isDemo()){/* mode demo: tanpa server, hanya akun uji demo/demo (bukan akun asli) untuk uji tampilan */
+    if(action==="login")return String(args.u).trim().toLowerCase()==="demo"&&args.p==="demo"?Promise.resolve({token:"demo",u:"demo",role:"tamu"}):Promise.reject(new Error("Username atau password salah."));
     if(action==="ping"||action==="logout")return Promise.resolve({ok:1});
     return Promise.reject(new Error("Panel admin butuh server Apps Script (bukan mode demo)."));
   }
