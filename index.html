@@ -98,7 +98,8 @@ select{border-radius:6px 0 0 6px}
 .au-card input:focus{border-color:var(--ac)}
 .au-btn{width:100%;height:40px;border:0;border-radius:8px;background:var(--ac);color:#fff;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
 .au-btn:disabled{opacity:.6;cursor:wait}
-.au-card input{font-size:16px;touch-action:manipulation;-webkit-user-select:text;user-select:text}
+.au-card input{font-size:16px;touch-action:manipulation;-webkit-user-select:text;user-select:text;-webkit-appearance:none;appearance:none;-webkit-touch-callout:default}
+.au,.au-card{-webkit-user-select:auto;user-select:auto;-webkit-overflow-scrolling:touch}
 .au{background:radial-gradient(ellipse at 50% 0%,#1a2a5a 0%,#0e1730 45%,#070b16 100%)}
 .au-card{position:relative;max-width:400px;padding:34px 30px 28px;background:linear-gradient(180deg,#131c33f2,#0d1426f2);border:1px solid #2a3a63;border-radius:18px;box-shadow:0 24px 70px #000b,0 0 0 1px #ffffff08 inset,0 0 80px #2962ff22}
 .au-card::before{content:"";position:absolute;left:24px;right:24px;top:0;height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,#2962ff,#00e5ff,transparent)}
@@ -202,8 +203,8 @@ select{border-radius:6px 0 0 6px}
     <div class="au-rule" aria-hidden="true"></div>
     <p class="au-sub">Masuk untuk melanjutkan</p>
     <form id="auForm">
-      <input type="text" id="auU" placeholder="Username" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="20" required>
-      <input type="password" id="auP" placeholder="Password" autocomplete="current-password" maxlength="64" required>
+      <input type="text" id="auU" inputmode="text" enterkeyhint="next" placeholder="Username" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="20" required>
+      <input type="password" id="auP" enterkeyhint="go" placeholder="Password" autocomplete="current-password" maxlength="64" required>
       <button type="submit" class="au-btn" id="auGo">Masuk</button>
       <div id="auErr" role="alert"></div>
     </form>
@@ -722,7 +723,7 @@ $("auForm").addEventListener("submit",e=>{
   const u=$("auU").value.trim(),p=$("auP").value;
   if(!u||!p){$("auErr").textContent="Isi username dan password.";return}
   $("auGo").disabled=!0;$("auGo").textContent="Memeriksa...";$("auErr").textContent="";
-  authReq("login",{u,p}).then(enter).catch(err=>{$("auErr").textContent=sesMsg(err);$("auGo").disabled=!1;$("auGo").textContent="Masuk";$("auP").value="";$("auP").focus()});
+  authReq("login",{u,p}).then(enter).catch(err=>{$("auErr").textContent=sesMsg(err);$("auGo").disabled=!1;$("auGo").textContent="Masuk";$("auP").value="";if(!(window.matchMedia&&matchMedia("(pointer:coarse)").matches))$("auP").focus()});
 });
 if(GAS)$("auSrv").style.display="none";
 $("aSave").onclick=()=>{LS.set("bc_api",$("aUrl").value.trim());LS.set("bc_key",$("aKey").value.trim());LS.set("bc_demo","0");$("srcUrl").value=apiUrl();$("srcKey").value=LS.get("bc_key","");updateDemoNote();$("auErr").textContent=apiUrl()?"Server disimpan. Silakan masuk.":"URL kosong: mode demo dipakai."};
@@ -827,5 +828,6 @@ function actOpen(){
 
 })();
 </script>
+<script>(function(){["auU","auP"].forEach(function(id){var el=document.getElementById(id);if(!el)return;var go=function(){setTimeout(function(){if(document.activeElement!==el){try{el.focus()}catch(e){}}},0)};el.addEventListener("touchend",go,{passive:true});el.addEventListener("click",go)})})();</script>
 <script>if("serviceWorker" in navigator&&location.protocol==="https:"){navigator.serviceWorker.register("sw.js").catch(function(){})}</script>
 </body></html>
