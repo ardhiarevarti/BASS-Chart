@@ -98,6 +98,7 @@ select{border-radius:6px 0 0 6px}
 .au-card input:focus{border-color:var(--ac)}
 .au-btn{width:100%;height:40px;border:0;border-radius:8px;background:var(--ac);color:#fff;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
 .au-btn:disabled{opacity:.6;cursor:wait}
+.au-card input{font-size:16px;touch-action:manipulation;-webkit-user-select:text;user-select:text}
 .au{background:radial-gradient(ellipse at 50% 0%,#1a2a5a 0%,#0e1730 45%,#070b16 100%)}
 .au-card{position:relative;max-width:400px;padding:34px 30px 28px;background:linear-gradient(180deg,#131c33f2,#0d1426f2);border:1px solid #2a3a63;border-radius:18px;box-shadow:0 24px 70px #000b,0 0 0 1px #ffffff08 inset,0 0 80px #2962ff22}
 .au-card::before{content:"";position:absolute;left:24px;right:24px;top:0;height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,#2962ff,#00e5ff,transparent)}
@@ -707,7 +708,7 @@ function showAuth(msg){
   $("auth").classList.add("show");$("auErr").textContent=msg||"";$("auP").value="";
   $("aUrl").value=apiUrl();$("aKey").value=LS.get("bc_key","");
   $("auGo").disabled=!1;$("auGo").textContent="Masuk";
-  setTimeout(()=>{try{($("auU").value?$("auP"):$("auU")).focus()}catch(e){}},30);
+  if(!(window.matchMedia&&matchMedia("(pointer:coarse)").matches))setTimeout(()=>{try{($("auU").value?$("auP"):$("auU")).focus()}catch(e){}},30);
 }
 function enter(s){
   SES={token:s.token,u:s.u,role:s.role};LS.set("bc_ses",JSON.stringify(SES));
